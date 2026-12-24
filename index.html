@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget — C&amp;S Expenses Budget Tracker</title>
+<style>
+:root{--p:#1d63d8;--p2:#93b6ee;--soft:#e6f0fd;--panel:#eff5fe;--bg:#f4f7fb;--card:#fff;--line:#dfe6f0;--text:#1d1b26;--muted:#6f6b7d;--in:#0b7a4b;--out:#b3261e;--field:#fafcff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.45 "Segoe UI",system-ui,"Noto Sans Myanmar","Myanmar Text",sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{width:200px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 8px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;padding:6px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand svg{width:24px;height:24px;color:var(--p);stroke-width:2}
+.nav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:8px;border:1px solid transparent;white-space:nowrap}
+.nav:hover{background:var(--bg)}
+.nav.on{background:var(--soft);border-color:#c8dcf8;box-shadow:inset 3px 0 var(--p);font-weight:600}
+.money{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:11px;color:var(--muted)}
+.money b{display:block;font-size:17px;color:var(--text);margin:6px 0}
+.money div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+.foot{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+body.mini aside{width:56px}
+body.mini .nav span,body.mini .brand span,body.mini .money{display:none}
+body.mini .foot{margin-top:auto}
+body.mini #collapse svg{transform:rotate(180deg)}
+main{flex:1;padding:26px 24px;min-width:0}
+.wrap{max-width:780px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{display:flex;gap:10px;align-items:center;font-size:21px}
+h1 svg{color:var(--p)}
+.tabs{display:flex;gap:4px;background:var(--card);padding:3px;border-radius:12px;border:1px solid var(--line);overflow-x:auto;max-width:100%}
+.tabs button{padding:7px 13px;border-radius:9px;border:1px solid transparent;white-space:nowrap}
+.tabs button.on{background:var(--soft);border-color:#c0d7f8;font-weight:600}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 8px #14396612;padding:14px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 11px}
+.primary{background:var(--p);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600}
+.primary:disabled{background:var(--p2);cursor:default}
+.pill{padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600}
+.pill.in{background:#e6f5ee;color:var(--in)}
+.pill.out{background:#fce9e8;color:var(--out)}
+.right{margin-left:auto}
+.grid{display:grid;grid-template-columns:1fr 228px;gap:14px;align-items:start}
+.lhead{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:12px}
+.badge{background:var(--bg);border-radius:20px;padding:0 8px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.empty svg{width:34px;height:34px;padding:8px;background:var(--soft);border-radius:50%;color:var(--p);display:block;margin:0 auto 10px}
+.row{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.row>.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row small{display:block;color:var(--muted)}
+.row strong{white-space:nowrap}
+.amt-in{color:var(--in)}.amt-out{color:var(--out)}
+.link{color:var(--p);font-size:12px;padding:2px 4px}
+form.panel{background:var(--panel);border:1px solid #d8e6fb;border-radius:10px;padding:11px}
+label{display:block;font-size:11px;color:var(--muted);margin:11px 0 4px}
+input:not([type=checkbox]),select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.bar input[type=date]{width:145px}
+.seg{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:9px;font-size:11px;gap:4px}
+.seg div{display:flex;flex:none;background:var(--card);border-radius:8px;padding:2px}
+.seg button{padding:4px 8px;border-radius:6px}
+.seg button.on{background:var(--soft);color:var(--p)}
+.money-in{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding-left:9px;color:var(--muted);font-size:11px}
+.money-in input:not([type=checkbox]){border:0;font-size:13px}
+.check{text-align:center;color:var(--text);cursor:pointer}
+.check input{display:block;margin:0 auto 5px;width:15px;height:15px;accent-color:var(--p)}
+.split{display:grid;grid-template-columns:1fr 70px 20px;gap:4px;margin-bottom:5px}
+.hint{font-size:11px;color:var(--muted);margin:6px 0}
+.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin-top:14px}
+h3{font-size:13px;margin:18px 0 4px}
+.meter{height:6px;background:var(--soft);border-radius:6px;margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--p)}
+.meter i.over{background:var(--out)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0d2f6b;color:#fff;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:90%}
+#toast.show{opacity:1}
+@media(max-width:760px){
+ body{display:block}
+ aside,body.mini aside{width:100%;height:auto;position:static;border-right:0}
+ nav{display:flex;overflow-x:auto}
+ .nav{width:auto}
+ .foot,.money .w{display:none}
+ .money{display:block;margin-top:6px}
+ main{padding:14px 10px}
+ .grid{grid-template-columns:1fr}
+}
+:root[data-theme=dark]{--p:#5b93ff;--p2:#3a5585;--soft:#1d2c4a;--panel:#162238;--bg:#0e1420;--card:#151d2c;--line:#29354a;--text:#e8edf6;--muted:#97a3b8;--in:#4fd39a;--out:#ff8a80;--field:#101827;color-scheme:dark}
+[hidden]{display:none!important}
+textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;color:inherit;resize:vertical;min-height:80px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px}
+.tile:hover{border-color:var(--p)}
+.tile small{display:block;color:var(--muted);font-size:11px}
+.tile big{display:block;font-size:20px;font-weight:700;margin:4px 0}
+.stack>*+*{margin-top:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 10px;font-size:12px}
+.chip.on{background:var(--soft);border-color:var(--p);color:var(--p)}
+.done .grow{text-decoration:line-through;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal span{text-align:center;color:var(--muted);font-size:11px}
+.cal button{min-height:52px;border:1px solid var(--line);border-radius:8px;text-align:left;vertical-align:top;padding:4px}
+.cal button.on{border-color:var(--p);background:var(--soft)}
+.cal button i{display:block;width:6px;height:6px;border-radius:50%;background:var(--p);margin-top:8px}
+.notes{display:grid;grid-template-columns:150px 200px 1fr;gap:12px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+dialog{margin:auto;width:min(420px,92vw);max-height:85vh;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:#0008}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center}
+#lock form{width:min(300px,90vw);text-align:center}
+#lock input{margin:12px 0}
+#toast{z-index:30}
+@media(max-width:760px){.notes{grid-template-columns:1fr}.foot{display:flex!important;overflow-x:auto}}
+.piebox{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center}
+.pie{width:200px;height:200px;border-radius:50%;flex:none}
+.legend{flex:1;min-width:220px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.pie{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tip{position:fixed;z-index:25;pointer-events:none;background:#0d2f6b;color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;text-align:center;box-shadow:0 4px 14px #0004}
+#gate{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#gate h1{display:block;margin-bottom:12px}#gate p{margin-bottom:14px}
+</style>
+</head>
+<body>
+<svg style="display:none">
+ <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v7l2-2 2 2V3"/></symbol>
+ <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 4h6v8H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 16h6v4H4z"/></symbol>
+ <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 12h6M3 9h18"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol>
+</svg>
+
+<div id="lock" hidden><form id="lockform"><h1 style="justify-content:center">Locked</h1><input type="password" name="pin" inputmode="numeric" placeholder="Enter PIN" required autocomplete="off"><button class="primary">Unlock</button></form></div>
+<div id="gate" hidden><div><h1>C&amp;S Expenses Budget Tracker</h1><p id="gatemsg"></p>
+<button type="button" class="primary" id="gatebtn" hidden>Sign in with Google</button> <button type="button" class="link" id="gateout" hidden>Use another account</button></div></div>
+<dialog id="dlg"></dialog>
+<div id="app" style="display:contents">
+<aside>
+ <div class="brand"><svg><use href="#i-logo"/></svg><span>C&amp;S Expenses Budget Tracker</span></div>
+ <nav>
+  <button class="nav" data-go="Dashboard"><svg><use href="#i-dash"/></svg><span>Dashboard</span></button>
+  <button class="nav" data-go="Budget"><svg><use href="#i-wallet"/></svg><span>Budget</span></button>
+  <button class="nav" data-go="Credit Card"><svg><use href="#i-wallet"/></svg><span>Credit Card</span></button>
+  <button class="nav" data-go="Shopping"><svg><use href="#i-bag"/></svg><span>Shopping</span></button>
+  <button class="nav" data-go="Notes"><svg><use href="#i-note"/></svg><span>Notes</span></button>
+  <button class="nav" data-go="Calendar"><svg><use href="#i-cal"/></svg><span>Calendar</span></button>
+  <button class="nav" data-go="More tools"><svg><use href="#i-more"/></svg><span>More tools</span></button>
+ </nav>
+ <div class="money" id="money"></div>
+ <div class="foot">
+  <button class="nav" data-act="sync"><svg><use href="#i-box"/></svg><span>Cloud sync</span></button>
+  <button class="nav" data-act="settings"><svg><use href="#i-more"/></svg><span>Settings</span></button>
+  <button class="nav" data-act="search"><svg><use href="#i-box"/></svg><span>Search</span></button>
+  <button class="nav" data-act="memo"><svg><use href="#i-note"/></svg><span>New memo</span></button>
+  <button class="nav" data-act="lock"><svg><use href="#i-box"/></svg><span>Lock workspace</span></button>
+  <button class="nav" data-act="shortcuts"><svg><use href="#i-task"/></svg><span>Shortcuts</span></button>
+  <button class="nav" id="collapse"><svg><use href="#i-left"/></svg><span>Collapse sidebar</span></button>
+ </div>
+</aside>
+
+<main><div class="wrap" id="wrap">
+ <div class="head">
+  <h1><svg><use href="#i-wallet"/></svg>Budget Tracker</h1>
+  <div class="tabs" id="tabs"></div>
+ </div>
+ <div class="card" id="view"></div>
+</div></main>
+</div>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const KEY = "purpleMemoBudget.v1";
+const CUR = "MMK";
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const parseDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+// Money is stored as whole cents to avoid rounding errors
+const cents = v => Math.round(parseFloat(v || 0) * 100) || 0;
+const fmt = c => (c/100).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+const WALLETS = ["Cash","KPay","AYA Pay","Aplus","MAB Bank","CB Bank","Wave","Bank"];
+const CC = "Credit Card Repayment";
+const repaid = e => e.parts.filter(p => p.category === CC).reduce((a,p) => a + p.amount, 0);
+const cardPaid = (id, skip) => db.entries.filter(e => e.card === id && e.type === "expense" && e.id !== skip).reduce((a,e) => a + repaid(e), 0);
+const cardLeft = (c, skip) => cents(c.loan) - cardPaid(c.id, skip);
+const findCard = id => (db.cards || []).find(c => c.id === id);
+const defaults = () => ({
+  wallets: WALLETS.map(n => ({id:uid(), name:n, opening:0})),
+  categories: {
+    expense: ["Food","Transport","Shopping","Bills","Health","Education",CC,"Other"],
+    income: ["Salary","Business","Gift","Other"]
+  },
+  entries: [], limits: {}, recurring: []
+});
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && valid(s)) return s;
+  } catch (e) {}
+  return defaults();
+}
+function valid(s) {
+  return Array.isArray(s.wallets) && Array.isArray(s.entries) && Array.isArray(s.recurring)
+    && s.categories && Array.isArray(s.categories.expense) && Array.isArray(s.categories.income)
+    && s.limits && typeof s.limits === "object"
+    && s.entries.every(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number.isInteger(e.amount) && Array.isArray(e.parts));
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast("Could not save. Browser storage is blocked or full."); }
+}
+
+let db = load();
+let tab = "Entries", date = today(), type = "expense", editing = null;
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function occurrence(r, n) {
+  const s = parseDate(r.start);
+  if (r.every === "daily") return iso(new Date(s.getFullYear(), s.getMonth(), s.getDate() + n));
+  if (r.every === "weekly") return iso(new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7*n));
+  const last = new Date(s.getFullYear(), s.getMonth() + n + 1, 0).getDate();
+  return iso(new Date(s.getFullYear(), s.getMonth() + n, Math.min(s.getDate(), last)));
+}
+function runRecurring() {
+  let added = 0;
+  db.recurring.forEach(r => {
+    while (occurrence(r, r.done) <= today()) {
+      const id = `r-${r.id}-${occurrence(r, r.done)}`;
+      if (!db.entries.some(e => e.id === id)) db.entries.push({id, date:occurrence(r, r.done), type:r.type, amount:r.amount,
+        wallet:r.wallet, note:r.note, parts:[{category:r.category, amount:r.amount}]});
+      r.done++; added++;
+    }
+  });
+  if (added) save();
+}
+
+const total = (list, t) => list.filter(e => e.type === t).reduce((a,e) => a + e.amount, 0);
+const balance = w => w.opening + db.entries
+  .filter(e => e.wallet === w.id && e.date <= today())
+  .reduce((a,e) => a + (e.type === "income" ? e.amount : -e.amount), 0);
+const walletName = id => (db.wallets.find(w => w.id === id) || {name:"?"}).name;
+const options = (list, sel) => `<option value="">Choose...</option>` +
+  list.map(([v,l]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`).join("");
+const catOptions = (t, sel) => options(db.categories[t].map(c => [c,c]), sel);
+const recOptions = t => options(db.categories[t].filter(c => c !== CC).map(c => [c,c]));
+const walletOptions = sel => options(db.wallets.map(w => [w.id,w.name]), sel);
+const pills = list => `<span class="right"><span class="pill in">In +${fmt(total(list,"income"))}</span>
+  <span class="pill out">Out −${fmt(total(list,"expense"))}</span></span>`;
+const empty = text => `<div class="empty"><svg><use href="#i-box"/></svg>${text}</div>`;
+
+function sidebar() {
+  const all = db.wallets.map(w => [w.name, balance(w)]);
+  $("#money").innerHTML = `Actual In Hand Money<b>${fmt(all.reduce((a,x) => a + x[1], 0))}</b>` +
+    all.map(([n,v]) => `<div class="w"><span>${esc(n)}</span><span>${fmt(v)}</span></div>`).join("") +
+    "";
+}
+
+const views = {
+  Entries() {
+    const list = db.entries.filter(e => e.date === date);
+    const label = parseDate(date).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+    const rows = list.map(e => `<div class="row">
+      <div class="grow">${e.parts.map(p => esc(p.category)).join(", ")}
+        <small>${findCard(e.card) ? esc(findCard(e.card).title) + " · " : ""}${esc(walletName(e.wallet))}${e.note ? " · " + esc(e.note) : ""}</small></div>
+      <strong class="${e.type === "income" ? "amt-in" : "amt-out"}">${e.type === "income" ? "+" : "−"}${fmt(e.amount)}</strong>
+      <div><button class="link" data-edit="${esc(e.id)}">Edit</button><button class="link" data-del="${esc(e.id)}">Delete</button></div>
+    </div>`).join("");
+    return `<div class="bar">
+      <button class="btn" data-step="-1" aria-label="Previous day">‹</button>
+      <input type="date" id="date" value="${date}">
+      <button class="btn" data-step="1" aria-label="Next day">›</button>
+      <button class="btn" data-step="0">Today</button>${pills(list)}
+    </div>
+    <div class="grid">
+      <section>
+        <div class="lhead"><span>Transactions on ${label}</span><span class="badge">${list.length}</span></div>
+        ${rows || empty("No transactions recorded for this day.")}
+      </section>
+      <form class="panel" id="entry" novalidate>
+        <div class="seg"><span>${editing ? "Edit transaction" : "New transaction"}</span>
+          <div><button type="button" data-type="income">Income</button><button type="button" data-type="expense">Expense</button></div></div>
+        <label for="amount">Amount</label>
+        <div class="money-in">${CUR}<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        <div id="single"><label for="category">Category</label><select id="category">${catOptions(type)}</select></div>
+        <div id="cardbox" hidden><label for="card">Credit card</label><select id="card">${options((db.cards || []).map(c => [c.id, `${c.title} (${c.bank})`]))}</select><div class="hint" id="cardinfo"></div></div>
+        <label for="wallet">Wallet</label><select id="wallet">${walletOptions()}</select>
+        <label for="note">Note</label><input id="note" maxlength="200" placeholder="Optional description">
+        <label class="check"><input type="checkbox" id="split">Split across categories</label>
+        <div id="parts" hidden><div id="lines"></div>
+          <button type="button" class="link" id="addline">+ Add line</button><div class="hint" id="remain"></div></div>
+        <button class="primary" id="savebtn" disabled>${editing ? "Update entry" : "Save entry"}</button>
+        ${editing ? `<button type="button" class="link" id="cancel">Cancel</button>` : ""}
+      </form>
+    </div>`;
+  },
+
+  Month() {
+    const m = date.slice(0,7), list = db.entries.filter(e => e.date.startsWith(m));
+    const sums = {};
+    list.filter(e => e.type === "expense").forEach(e => e.parts.forEach(p => sums[p.category] = (sums[p.category] || 0) + p.amount));
+    const all = total(list,"expense");
+    const days = [...new Set(list.map(e => e.date))].sort().reverse();
+    return `<div class="bar"><input type="month" id="month" value="${m}" style="width:170px">${pills(list)}</div>
+      <b>Net: ${fmt(total(list,"income") - all)}</b>
+      <h3>Spending by category</h3>
+      ${Object.entries(sums).sort((a,b) => b[1]-a[1]).map(([c,v]) => `<div class="row"><div class="grow">${esc(c)}
+        <div class="meter"><i style="width:${v/all*100}%"></i></div></div><strong>${fmt(v)}</strong></div>`).join("") || empty("No expenses this month.")}
+      <h3>Days</h3>
+      ${days.map(d => `<div class="row"><button class="grow link" style="text-align:left" data-day="${d}">${d}</button>
+        <span class="amt-in">+${fmt(total(list.filter(e => e.date === d),"income"))}</span>
+        <span class="amt-out">−${fmt(total(list.filter(e => e.date === d),"expense"))}</span></div>`).join("") || empty("No transactions this month.")}`;
+  },
+
+  Year() {
+    const y = date.slice(0,4), list = db.entries.filter(e => e.date.startsWith(y));
+    const rows = Array.from({length:12}, (_,i) => {
+      const l = list.filter(e => e.date.slice(5,7) === pad(i+1));
+      return `<div class="row"><div class="grow">${new Date(2000,i,1).toLocaleDateString("en-US",{month:"long"})}</div>
+        <span class="amt-in">+${fmt(total(l,"income"))}</span><span class="amt-out">−${fmt(total(l,"expense"))}</span></div>`;
+    }).join("");
+    return `<div class="bar"><button class="btn" data-year="-1">‹</button><b>${y}</b><button class="btn" data-year="1">›</button>${pills(list)}</div>${rows}`;
+  },
+
+  Limits() {
+    const m = date.slice(0,7);
+    const rows = db.categories.expense.map((c,i) => {
+      const spent = db.entries.filter(e => e.type === "expense" && e.date.startsWith(m))
+        .flatMap(e => e.parts).filter(p => p.category === c).reduce((a,p) => a + p.amount, 0);
+      const lim = db.limits[c] || 0;
+      return `<div class="row"><div class="grow">${esc(c)}<small>Spent ${fmt(spent)}${lim ? " of " + fmt(lim) : ""}${lim && spent > lim ? " — over limit" : ""}</small>
+        <div class="meter"><i class="${lim && spent > lim ? "over" : ""}" style="width:${lim ? Math.min(100, spent/lim*100) : 0}%"></i></div></div>
+        <input type="number" min="0" step="0.01" style="width:120px" placeholder="No limit" data-limit="${i}" value="${lim ? lim/100 : ""}"></div>`;
+    }).join("");
+    return `<b>Monthly limits (${m})</b><div class="hint">Type an amount to set a limit for each category.</div>${rows}`;
+  },
+
+  Recurring() {
+    const rows = db.recurring.map(r => `<div class="row"><div class="grow">${esc(r.category)}${r.note ? " · " + esc(r.note) : ""}
+      <small>${esc(r.every)} · ${esc(walletName(r.wallet))} · next ${occurrence(r, r.done)}</small></div>
+      <strong class="${r.type === "income" ? "amt-in" : "amt-out"}">${fmt(r.amount)}</strong>
+      <button class="link" data-delrec="${esc(r.id)}">Delete</button></div>`).join("");
+    return `${rows || empty("No recurring transactions yet.")}
+      <form id="rec" class="inline">
+        <div><label>Type</label><select name="type" id="rtype"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <div><label>Amount</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+        <div><label>Category</label><select name="category" id="rcat" required>${recOptions("expense")}</select></div>
+        <div><label>Wallet</label><select name="wallet" required>${walletOptions()}</select></div>
+        <div><label>Repeats</label><select name="every"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option></select></div>
+        <div><label>Start date</label><input name="start" type="date" value="${today()}" min="2000-01-01" required></div>
+        <div><label>Note</label><input name="note" maxlength="200"></div>
+        <button class="primary">Add recurring</button>
+      </form>`;
+  },
+
+  Manage() {
+    const cats = t => db.categories[t].map((c,i) => `<div class="row"><div class="grow">${esc(c)}</div>
+      <button class="link" data-delcat="${t}:${i}">Delete</button></div>`).join("") +
+      `<form class="inline" data-addcat="${t}"><input name="name" maxlength="40" placeholder="New ${t} category" required><button class="btn">Add</button></form>`;
+    return `<h3 style="margin-top:0">Wallets (opening balance)</h3>
+      ${db.wallets.map(w => `<div class="row"><div class="grow">${esc(w.name)}<small>Balance ${fmt(balance(w))}</small></div>
+        <input type="number" step="0.01" style="width:120px" data-open="${esc(w.id)}" value="${w.opening/100}">
+        <button class="link" data-delwal="${esc(w.id)}">Delete</button></div>`).join("")}
+      <form class="inline" id="addwallet"><input name="name" maxlength="40" placeholder="New wallet" required><button class="btn">Add</button></form>
+      <h3>Expense categories</h3>${cats("expense")}
+      <h3>Income categories</h3>${cats("income")}
+      <h3>Backup</h3>
+      <div class="hint">Data is stored only in this browser. Export a backup regularly.</div>
+      <button class="btn" id="export">Export JSON</button>
+      <label>Import backup (replaces current data)</label><input type="file" id="import" accept=".json,application/json">`;
+  }
+};
+
+function render() {
+  $("#tabs").innerHTML = Object.keys(views).map(t => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
+  $("#view").innerHTML = views[tab]();
+  sidebar();
+  if (tab === "Entries") {
+    setType(type);
+    const e = db.entries.find(x => x.id === editing);
+    if (e) {
+      $("#amount").value = e.amount/100; $("#card").value = e.card || ""; $("#wallet").value = e.wallet; $("#note").value = e.note;
+      if (e.parts.length > 1) {
+        $("#split").checked = true; toggleSplit();
+        $("#lines").innerHTML = ""; e.parts.forEach(p => addLine(p.category, p.amount/100));
+      } else $("#category").value = e.parts[0].category;
+      check();
+    }
+  }
+}
+
+function setType(t) {
+  type = t;
+  document.querySelectorAll("[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type === t));
+  $("#category").innerHTML = catOptions(t);
+  document.querySelectorAll("#lines select").forEach(s => s.innerHTML = catOptions(t));
+  check();
+}
+function addLine(cat = "", amt = "") {
+  const d = document.createElement("div");
+  d.className = "split";
+  d.innerHTML = `<select>${catOptions(type, cat)}</select>
+    <input type="number" min="0" step="0.01" placeholder="0.00" value="${amt}">
+    <button type="button" class="link" data-rmline aria-label="Remove line">✕</button>`;
+  $("#lines").append(d);
+}
+function toggleSplit() {
+  const on = $("#split").checked;
+  $("#parts").hidden = !on; $("#single").hidden = on;
+  if (on && !$("#lines").children.length) { addLine(); addLine(); }
+  check();
+}
+function getParts() {
+  if (!$("#split").checked) return [{category:$("#category").value, amount:cents($("#amount").value)}];
+  return [...$("#lines").children].map(d => ({category:d.querySelector("select").value, amount:cents(d.querySelector("input").value)}));
+}
+function check() {
+  if (!$("#entry")) return;
+  const amount = cents($("#amount").value), parts = getParts();
+  const rest = amount - parts.reduce((a,p) => a + p.amount, 0);
+  $("#remain").textContent = rest ? `Remaining to assign: ${fmt(rest)}` : "Fully assigned";
+  const cardPart = type === "expense" && parts.some(p => p.category === CC);
+  const card = findCard($("#card").value), pay = parts.filter(p => p.category === CC).reduce((a,p) => a + p.amount, 0);
+  const left = card ? cardLeft(card, editing) : 0;
+  $("#cardbox").hidden = !cardPart;
+  $("#cardinfo").textContent = !(db.cards || []).length ? "Add a card on the Credit Card page first." :
+    !card ? "" : pay > left ? `Too much. Remaining is ${fmt(left)}` : `Remaining ${fmt(left)} → ${fmt(left - pay)} after this payment`;
+  $("#savebtn").disabled = (cardPart && !(card && pay <= left)) || !(amount > 0 && $("#wallet").value && rest === 0 && parts.every(p => p.category && p.amount > 0));
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (b.id === "collapse") return document.body.classList.toggle("mini");
+  if (d.tab) { tab = d.tab; editing = null; }
+  else if (d.type) return setType(d.type);
+  else if (b.id === "addline") { addLine(); return check(); }
+  else if ("rmline" in d) { b.parentElement.remove(); return check(); }
+  else if (d.step) {
+    if (d.step === "0") date = today();
+    else { const x = parseDate(date); x.setDate(x.getDate() + +d.step); date = iso(x); }
+    editing = null;
+  }
+  else if (d.year) date = `${+date.slice(0,4) + +d.year}-01-01`;
+  else if (d.day) { date = d.day; tab = "Entries"; }
+  else if (d.edit) { editing = d.edit; type = db.entries.find(e => e.id === d.edit).type; }
+  else if (b.id === "cancel") editing = null;
+  else if (d.del) {
+    if (!confirm("Delete this transaction?")) return;
+    db.entries = db.entries.filter(e => e.id !== d.del); editing = null; save();
+  }
+  else if (d.delrec) {
+    if (!confirm("Stop this recurring transaction? Past entries are kept.")) return;
+    db.recurring = db.recurring.filter(r => r.id !== d.delrec); save();
+  }
+  else if (d.delwal) {
+    if ([...db.entries, ...db.recurring].some(e => e.wallet === d.delwal)) return toast("This wallet is in use.");
+    if (!confirm("Delete this wallet?")) return;
+    db.wallets = db.wallets.filter(w => w.id !== d.delwal); save();
+  }
+  else if (d.delcat) {
+    const [t,i] = d.delcat.split(":"), name = db.categories[t][i];
+    if (name === CC) return toast("This category is used by Credit Card.");
+    const used = db.entries.some(e => e.type === t && e.parts.some(p => p.category === name))
+      || db.recurring.some(r => r.type === t && r.category === name);
+    if (used) return toast("This category is in use.");
+    if (!confirm("Delete this category?")) return;
+    db.categories[t].splice(i,1); if (t === "expense") delete db.limits[name]; save();
+  }
+  else if (b.id === "export") {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)], {type:"application/json"}));
+    a.download = `budget-backup-${today()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+  else return;
+  render();
+});
+
+document.addEventListener("input", ev => { if (ev.target.closest("#entry")) check(); });
+
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.id === "date" || t.id === "month") {
+    if (!t.value) return;
+    date = t.id === "month" ? t.value + "-01" : t.value; editing = null; render();
+  }
+  else if (t.id === "split") toggleSplit();
+  else if (t.id === "rtype") $("#rcat").innerHTML = recOptions(t.value);
+  else if (t.dataset.limit) {
+    const c = db.categories.expense[t.dataset.limit];
+    if (cents(t.value) > 0) db.limits[c] = cents(t.value); else delete db.limits[c];
+    save(); render();
+  }
+  else if (t.dataset.open) { db.wallets.find(w => w.id === t.dataset.open).opening = cents(t.value); save(); render(); }
+  else if (t.id === "import" && t.files[0]) {
+    t.files[0].text().then(text => {
+      const data = JSON.parse(text);
+      if (!valid(data)) throw new Error("invalid");
+      if (!confirm("Replace all current data with this backup?")) return;
+      db = data; save(); runRecurring(); render(); toast("Backup imported.");
+    }).catch(() => toast("That file is not a valid backup."));
+  }
+});
+
+document.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (f.id === "entry") {
+    check(); if ($("#savebtn").disabled) return;
+    const entry = {id:editing || uid(), date, type, amount:cents($("#amount").value),
+      wallet:$("#wallet").value, note:$("#note").value.trim(), parts:getParts()};
+    if (type === "expense" && repaid(entry)) entry.card = $("#card").value;
+    const i = db.entries.findIndex(e => e.id === entry.id);
+    if (i < 0) db.entries.push(entry); else db.entries[i] = entry;
+    editing = null; save(); render(); toast("Saved.");
+    return;
+  }
+  if (!["rec","addwallet"].includes(f.id) && !f.dataset.addcat) return;
+  const v = Object.fromEntries(new FormData(f));
+  if (f.id === "rec") {
+    if (cents(v.amount) <= 0) return toast("Enter an amount.");
+    db.recurring.push({...v, id:uid(), amount:cents(v.amount), note:v.note.trim(), done:0});
+    save(); runRecurring();
+  } else {
+    const name = v.name.trim(); if (!name) return;
+    const list = f.id === "addwallet" ? db.wallets.map(w => w.name) : db.categories[f.dataset.addcat];
+    if (list.some(x => x.toLowerCase() === name.toLowerCase())) return toast("That name already exists.");
+    if (f.id === "addwallet") db.wallets.push({id:uid(), name, opening:0});
+    else db.categories[f.dataset.addcat].push(name);
+    save();
+  }
+  render();
+});
+
+save();
+runRecurring();
+render();
+</script>
+<script>
+"use strict";
+\
+const LISTS = ["cards","shopping","inbox","journal","habits","checkins","medicines","contacts","memories","events","loans","jobs","shops","payables","notes","collections","photos","trash"];
+function ensure() {
+  LISTS.forEach(k => db[k] = Array.isArray(db[k]) ? db[k].filter(x => x && typeof x.id === "string") : []);
+  db.habits.forEach(h => { if (!Array.isArray(h.log)) h.log = []; });
+  db.water = db.water || {}; db.settings = db.settings || {};
+  if (!db.categories.expense.includes(CC)) db.categories.expense.push(CC);
+  if (!db.settings.walletsV3) {
+    const old = {"Kpay":"KPay", "Wave Money":"Wave", "CB Pay":"CB Bank"};
+    db.wallets.forEach(w => { if (old[w.name]) w.name = old[w.name]; });
+    WALLETS.forEach(n => { if (!db.wallets.some(w => w.name.toLowerCase() === n.toLowerCase())) db.wallets.push({id:uid(), name:n, opening:0}); });
+    const rank = w => WALLETS.includes(w.name) ? WALLETS.indexOf(w.name) : WALLETS.length;
+    db.wallets.sort((a,b) => rank(a) - rank(b));
+    db.settings.walletsV3 = true; save();
+  }
+}
+const budgetRender = render;
+const budgetHTML = $("#wrap").innerHTML;
+let page = "Budget", sub = "Jobs", editId = null, calDay = today(), noteId = null, coll = "", query = "", archived = false, vaultItems = null, vaultKey = null, vaultEdit = null;
+
+const icon = n => `<svg><use href="#i-${n}"/></svg>`;
+const title = (text, ic, right = "") => `<div class="head"><h1>${icon(ic)}${text}</h1>${right}</div>`;
+const card = html => `<div class="card">${html}</div>`;
+const num = v => cents(v) / 100;
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const btn = (act, label, id = "", cls = "link") => `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+const niceDate = s => s ? parseDate(s).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}) : "";
+
+
+const F = (k, label, type = "text", opts) => ({k, label, type, opts});
+const SCHEMA = {
+  cards:{fields:[F("title","Card name"),F("bank","Bank name"),F("loan","Loan amount","number")]},
+  shopping:{fields:[F("title","Item"),F("qty","Quantity"),F("price","Price","number")], check:true, sub:x => [x.qty, x.price ? fmt(cents(x.price)) : ""]},
+  inbox:{fields:[F("title","Quick capture","textarea")], sub:x => [niceDate(x.date)]},
+  journal:{fields:[F("date","Date","date"),F("title","Entry","textarea")], sub:x => [niceDate(x.date)]},
+  habits:{fields:[F("title","Habit")], sub:x => [`Streak: ${streak(x)} day(s)`, `Total: ${x.log.length}`]},
+  checkins:{fields:[F("date","Date","date"),F("title","How do you feel?"),F("sleep","Sleep (hours)","number")], sub:x => [niceDate(x.date), x.sleep && x.sleep + " h sleep"]},
+  medicines:{fields:[F("title","Medicine"),F("time","Time","time"),F("note","Note")], sub:x => [x.time, x.note]},
+  contacts:{fields:[F("title","Name"),F("phone","Phone","tel"),F("birthday","Birthday","date"),F("note","Note")], sub:x => [x.phone, x.birthday && "🎂 " + niceDate(x.birthday), x.note]},
+  memories:{fields:[F("date","Date","date"),F("title","Title"),F("note","Story","textarea")], sub:x => [niceDate(x.date), x.note]},
+  events:{fields:[F("date","Date","date"),F("title","Event"),F("time","Time","time")], sub:x => [niceDate(x.date), x.time]},
+  shops:{fields:[F("title","Shop name"),F("phone","Phone","tel"),F("note","Note")], sub:x => [x.phone, x.note]},
+  jobs:{fields:[F("title","Title"),F("shop","Customer shop","shop"),F("amount","Total amount","number"),F("date","Job date","date"),F("warranty","Warranty days","number"),F("note","Note")], sub:x => jobInfo(x), money:"income"},
+  payables:{fields:[F("title","What for"),F("shop","Shop","shop"),F("amount","Total amount","number"),F("date","Date","date")], sub:x => jobInfo(x), money:"expense"},
+  loans:{fields:[F("title","Person"),F("kind","Type","select",["I lent","I borrowed"]),F("amount","Amount","number"),F("date","Date","date"),F("note","Note")], sub:x => [x.kind, ...jobInfo(x)], money:"loan"}
+};
+const shopName = id => (db.shops.find(s => s.id === id) || {}).title || "";
+const due = x => Math.max(0, cents(x.amount) - (x.paid || 0));
+function jobInfo(x) {
+  let w = "";
+  if (+x.warranty && x.date) { const d = parseDate(x.date); d.setDate(d.getDate() + +x.warranty); w = "Warranty until " + niceDate(iso(d)); }
+  return [shopName(x.shop), niceDate(x.date), `Total ${fmt(cents(x.amount))}`, `Due ${fmt(due(x))}`, w, x.note];
+}
+function streak(h) {
+  const d = new Date(); let n = 0;
+  if (!h.log.includes(iso(d))) d.setDate(d.getDate() - 1);
+  while (h.log.includes(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function field(f, v) {
+  const a = `name="${f.k}" id="f-${f.k}"`;
+  let c;
+  if (f.type === "textarea") c = `<textarea ${a}>${esc(v)}</textarea>`;
+  else if (f.type === "select") c = `<select ${a}>${f.opts.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+  else if (f.type === "shop") c = `<select ${a}><option value="">None</option>${db.shops.map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select>`;
+  else c = `<input ${a} type="${f.type}" value="${esc(v)}" ${f.type === "number" ? 'min="0" step="0.01"' : ""}>`;
+  return `<div><label for="f-${f.k}">${f.label}</label>${c}</div>`;
+}
+function listForm(name, preset = {}) {
+  const old = db[name].find(x => x.id === editId);
+  return `<form class="inline" data-list="${name}">${SCHEMA[name].fields.map(f =>
+    field(f, old ? old[f.k] ?? "" : preset[f.k] ?? (f.type === "date" && f.k !== "birthday" && f.k !== "due" ? today() : ""))).join("")}
+    <button class="primary">${old ? "Update" : "Add"}</button>${old ? btn("cancel","Cancel") : ""}</form>`;
+}
+function rows(name, items, emptyText = "Nothing here yet.") {
+  const s = SCHEMA[name];
+  return items.map(x => {
+    let extra = "";
+    if (s.check) extra = btn("toggle:" + name, x.done ? "☑" : "☐", x.id);
+    if (name === "habits") extra = btn("habit", x.log.includes(today()) ? "☑" : "☐", x.id);
+    return `<div class="row${x.done ? " done" : ""}">${extra}<div class="grow">${esc(x.title)}<small>${esc(s.sub(x).filter(Boolean).join(" · "))}</small></div>
+      ${s.money && due(x) ? btn("pay:" + name, "Payment", x.id) : ""}
+      ${name === "inbox" ? btn("tonote","→ Note",x.id) : ""}
+      ${btn("edit","Edit",x.id)}${btn("del:" + name,"Delete",x.id)}</div>`;
+  }).join("") || empty(emptyText);
+}
+const listCard = (name, items = db[name], preset) => card(rows(name, items) + listForm(name, preset));
+const listPage = (text, ic, name, items) => title(text, ic) + listCard(name, items);
+const byDate = a => [...a].sort((x,y) => String(y.date).localeCompare(String(x.date)));
+
+function trash(name, id) {
+  const i = db[name].findIndex(x => x.id === id);
+  if (i < 0) return;
+  db.trash.unshift({id:uid(), from:name, item:db[name].splice(i,1)[0], at:today()});
+}
+
+const TOOLS = [["Inbox","note","Quick capture, sorted later"],["Journal","note","One entry per day"],["Habits","task","Daily logs and streaks"],["Health","task","Check-ins and medicines"],["Business","bag","Jobs, shops and payments"],["Loans","wallet","What is owed, and to whom"],["Contacts","dash","Contacts and birthdays"],["Memories","cal","Date-based entries"],["Gallery","dash","Your photos"],["Vault","box","Password-protected secrets"],["Trash","box","Restore deleted items"],["Exports","note","Files you can open elsewhere"]];
+
+function dayMoney(day) {
+  const list = db.entries.filter(e => e.date === day);
+  const part = (t, label, cls, sign) => {
+    const l = list.filter(e => e.type === t);
+    return `<div class="row"><div class="grow"><b>${label}</b></div><strong class="${cls}">${sign}${fmt(total(list,t))}</strong></div>` +
+      (l.map(e => `<div class="row" style="padding-left:14px"><div class="grow">${e.parts.map(p => esc(p.category)).join(", ")}
+        <small>${esc(walletName(e.wallet))}${findCard(e.card) ? " · " + esc(findCard(e.card).title) : ""}${e.note ? " · " + esc(e.note) : ""}</small></div>
+        <span class="${cls}">${sign}${fmt(e.amount)}</span></div>`).join("") || `<div class="hint">No ${label.toLowerCase()} on this day.</div>`);
+  };
+  return part("income","Income","amt-in","+") + part("expense","Expenses","amt-out","−");
+}
+
+function expenseChart() {
+  const month = today().slice(0,7), sums = {};
+  db.entries.filter(e => e.type === "expense" && e.date.startsWith(month) && e.date <= today())
+    .forEach(e => e.parts.forEach(p => sums[p.category] = (sums[p.category] || 0) + p.amount));
+  const all = sum(Object.values(sums), v => v);
+  const name = parseDate(today()).toLocaleDateString("en-US", {month:"long", year:"numeric"});
+  const head = `<b>Expenses by category</b><div class="hint">${name}</div>`;
+  if (!all) return card(head + empty("No expenses this month."));
+  const colors = ["#1d63d8","#f59e0b","#10b981","#ef4444","#8b5cf6","#06b6d4","#ec4899","#84cc16","#64748b","#92400e"];
+  let at = 0;
+  const items = Object.entries(sums).sort((a,b) => b[1] - a[1]).map(([label,v], i) => {
+    const from = at; at += v / all * 100;
+    return {label, v, from, to:at, color:colors[i % colors.length]};
+  });
+  return card(head + `<div class="piebox">
+    <div class="pie" data-slices="${esc(JSON.stringify(items.map(x => [x.label, x.to, (x.v / all * 100).toFixed(1), fmt(x.v)])))}" role="img" aria-label="Pie chart of this month's expenses" style="background:conic-gradient(${items.map(x => `${x.color} ${x.from}% ${x.to}%`).join(",")})"></div>
+    <div class="legend">${items.map(x => `<div class="row"><i style="background:${x.color}"></i><div class="grow">${esc(x.label)}<small>${(x.v / all * 100).toFixed(1)}%</small></div><strong>${fmt(x.v)}</strong></div>`).join("")}
+    <div class="row"><div class="grow"><b>Total</b></div><strong>${fmt(all)}</strong></div></div></div>`);
+}
+
+const PAGES = {
+  Dashboard() {
+    const d = today(), todays = db.entries.filter(e => e.date === d);
+    const tile = (go, label, value, note) => `<button class="tile" data-go="${go}"><small>${label}</small><big>${value}</big><small>${note}</small></button>`;
+    return title("Today","dash", btn("go-log","Log Transaction","","primary")) + `<div class="stack">
+    <div class="cards">
+      ${tile("Budget","Money In Today", "+" + fmt(total(todays,"income")), "Cash-basis daily inflow")}
+      ${tile("Budget","Money Out Today", "−" + fmt(total(todays,"expense")), "Daily outflow")}
+      ${tile("Business","Total Receivable", fmt(sum(db.jobs, due)), "Open customer balances")}
+      ${tile("Credit Card","Credit Card Debt", fmt(sum(db.cards, c => cardLeft(c))), db.cards.length + " card(s)")}
+    </div>
+    ${expenseChart()}
+    </div>`;
+  },
+  "Credit Card"() {
+    const rowsHTML = db.cards.map(c => {
+      const loan = cents(c.loan), left = cardLeft(c), history = byDate(db.entries.filter(e => e.card === c.id && repaid(e)));
+      return card(`<div class="row"><div class="grow"><b>${esc(c.title)}</b><small>${esc(c.bank)}</small></div>${btn("edit","Edit",c.id)}${btn("delcard","Delete",c.id)}</div>
+        <small class="hint">Remaining debt</small><div style="font-size:22px;font-weight:700" class="${left > 0 ? "amt-out" : "amt-in"}">${fmt(left)}</div>
+        <div class="hint">Loan ${fmt(loan)} · Repaid ${fmt(cardPaid(c.id))}</div>
+        <div class="meter"><i style="width:${loan ? Math.min(100, Math.max(0, cardPaid(c.id)/loan*100)) : 0}%"></i></div>
+        ${history.map(e => `<div class="row"><div class="grow">${niceDate(e.date)}<small>${esc(walletName(e.wallet))}</small></div><span class="amt-in">${fmt(repaid(e))}</span></div>`).join("")}
+        ${left > 0 ? `<p style="margin-top:10px">${btn("repay","Repay",c.id,"primary")}</p>` : ""}`);
+    }).join("");
+    return title("Credit Card","wallet",`<span class="pill out">Total debt ${fmt(sum(db.cards, c => cardLeft(c)))}</span>`) +
+      `<div class="stack">${rowsHTML}${card(`<b>${db.cards.some(c => c.id === editId) ? "Edit card" : "Add card"}</b>` + listForm("cards"))}</div>`;
+  },
+  Shopping() {
+    const left = db.shopping.filter(x => !x.done);
+    return title("Shopping","bag",`<span class="pill in">To buy: ${left.length} · ${fmt(sum(left, x => cents(x.price)))}</span>`) + listCard("shopping");
+  },
+  Notes() {
+    return title("Notes","note",btn("newnote","+ New note","","primary")) + card(`<div class="notes">
+      <section><b>Collections</b>
+        <div class="row">${btn("coll","All notes","", coll ? "link" : "chip on")}</div>
+        ${db.collections.map(c => `<div class="row">${btn("coll",esc(c.title),c.id, coll === c.id ? "chip on grow" : "link grow")}${btn("delcoll","✕",c.id)}</div>`).join("")}
+        <form id="addcoll"><input name="title" placeholder="New collection..." maxlength="40" required><button class="link">Add</button></form></section>
+      <section><input id="nsearch" placeholder="Search notes..." value="${esc(query)}">
+        <label><input type="checkbox" id="narch"${archived ? " checked" : ""} style="width:auto"> Archived</label><div id="nlist">${noteList()}</div></section>
+      <section>${noteEditor()}</section></div>`);
+  },
+  Calendar() {
+    const d = parseDate(calDay), y = d.getFullYear(), m = d.getMonth();
+    const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+    const bdays = day => db.contacts.filter(c => c.birthday && c.birthday.slice(5) === day.slice(5));
+    const has = day => db.entries.some(e => e.date === day) || db.events.some(e => e.date === day) || db.memories.some(x => x.date === day) || bdays(day).length;
+    const cells = Array.from({length:days}, (_,i) => { const s = iso(new Date(y,m,i+1));
+      return `<button data-act="day" data-id="${s}" class="${s === calDay ? "on" : ""}">${i+1}${has(s) ? "<i></i>" : ""}</button>`; }).join("");
+    const others = [...bdays(calDay).map(c => "Birthday: " + c.title), ...db.memories.filter(x => x.date === calDay).map(x => "Memory: " + x.title)];
+    return title("Calendar","cal") + card(`<div class="bar">${btn("month","‹","-1","btn")}<b>${d.toLocaleDateString("en-US",{month:"long",year:"numeric"})}</b>${btn("month","›","1","btn")}${btn("day","Today",today(),"btn")}</div>
+      <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x => `<span>${x}</span>`).join("")}${"<span></span>".repeat(first)}${cells}</div>
+      <h3>${niceDate(calDay)}</h3>${dayMoney(calDay)}<h3>Events</h3>${others.map(x => `<div class="row">${esc(x)}</div>`).join("")}
+      ${rows("events", db.events.filter(e => e.date === calDay), "No events.")}${listForm("events",{date:calDay})}`);
+  },
+  "More tools": () => title("More tools","more") + `<div class="cards">${TOOLS.map(([n,i,t]) => `<button class="tile" data-go="${n}">${icon(i)} <b>${n}</b><small>${t}</small></button>`).join("")}</div>`,
+  Inbox: () => listPage("Inbox","note","inbox"),
+  Journal: () => listPage("Journal","note","journal",byDate(db.journal)),
+  Habits: () => listPage("Habits","task","habits"),
+  Health: () => title("Health","task") + `<div class="stack">${card("<b>Daily check-ins</b>" + rows("checkins",byDate(db.checkins)) + listForm("checkins"))}${card("<b>Medicines</b>" + rows("medicines",db.medicines) + listForm("medicines"))}</div>`,
+  Contacts: () => listPage("Contacts","dash","contacts",[...db.contacts].sort((a,b) => String(a.title).localeCompare(String(b.title)))),
+  Memories: () => listPage("Memories","cal","memories",byDate(db.memories)),
+  Loans() {
+    const t = k => fmt(sum(db.loans.filter(x => x.kind === k), due));
+    return title("Loans","wallet",`<span><span class="pill in">Owed to me ${t("I lent")}</span> <span class="pill out">I owe ${t("I borrowed")}</span></span>`) + listCard("loans");
+  },
+  Business() {
+    const tabs = `<div class="tabs">${["Jobs","Receivable","Payables","History","Shops"].map(t => btn("sub",t,t, t === sub ? "on" : "")).join("")}</div>`;
+    let body;
+    if (sub === "Jobs") body = listCard("jobs", db.jobs.filter(x => due(x) || !x.paid));
+    else if (sub === "Receivable") body = card(`<b>Total ${fmt(sum(db.jobs, due))}</b>` + rows("jobs", db.jobs.filter(due)) + (db.jobs.some(x => x.id === editId) ? listForm("jobs") : ""));
+    else if (sub === "Payables") body = listCard("payables", db.payables.filter(x => due(x) || !x.paid));
+    else if (sub === "History") body = card(["jobs","payables"].map(n => `<h3>${n === "jobs" ? "Paid jobs" : "Paid payables"}</h3>` + rows(n, db[n].filter(x => x.paid && !due(x)))).join("") + (editId ? listForm(db.jobs.some(x => x.id === editId) ? "jobs" : "payables") : ""));
+    else body = listCard("shops");
+    return title("Business Tracker","bag",tabs) + body;
+  },
+  Gallery: () => title("Gallery","dash") + card(`<label for="photo">Add photos (resized and stored in this browser)</label><input type="file" id="photo" accept="image/*" multiple>
+    <div class="photos">${db.photos.map(p => `<figure><img src="${/^data:image\/jpeg;base64,/.test(p.src) ? esc(p.src) : ""}" alt="${esc(p.title)}"><figcaption>${esc(p.title)}<br>${btn("del:photos","Delete",p.id)}</figcaption></figure>`).join("")}</div>${db.photos.length ? "" : empty("No photos yet.")}`),
+  Vault() {
+    if (!vaultItems) return title("Vault","box") + card(`<form id="unlockv"><p class="hint">${db.vault ? "Enter your vault password." : "Create a vault password (8+ characters). It cannot be recovered if forgotten."}</p>
+      <input type="password" name="pw" minlength="8" required autocomplete="off"><p><button class="primary">${db.vault ? "Unlock" : "Create vault"}</button></p></form>`);
+    const old = vaultItems.find(x => x.id === vaultEdit) || {};
+    return title("Vault","box",btn("closev","Lock vault","","btn")) + card((vaultItems.map(x => `<div class="row"><div class="grow">${esc(x.title)}<small>${esc(x.user)}</small></div>${btn("showv","Show",x.id)}${btn("editv","Edit",x.id)}${btn("delv","Delete",x.id)}</div>`).join("") || empty("Vault is empty."))
+      + `<form class="inline" id="addv">${field(F("title","Name"),old.title || "")}${field(F("user","Username"),old.user || "")}${field(F("secret","Secret","password"),old.secret || "")}<button class="primary">${old.id ? "Update" : "Add"}</button></form>`);
+  },
+  Trash: () => title("Trash","box",db.trash.length ? btn("emptytrash","Empty trash","","btn") : "") + card(db.trash.map(t => `<div class="row"><div class="grow">${esc(t.item.title || "Item")}<small>${esc(t.from)} · ${esc(t.at)}</small></div>${btn("restore","Restore",t.id)}${btn("purge","Delete forever",t.id)}</div>`).join("") || empty("Trash is empty.")),
+  Exports: () => title("Exports","note") + card(`<div class="chips">${btn("x-json","Full backup (JSON)","","primary")}${btn("x-csv","Transactions (CSV)","","btn")}${btn("x-md","Notes (Markdown)","","btn")}</div>
+    <label for="restorefile">Restore from JSON backup (replaces current data)</label><input type="file" id="restorefile" accept=".json">`)
+};
+
+function noteList() {
+  const q = query.toLowerCase();
+  return db.notes.filter(n => !!n.archived === archived && (!coll || n.coll === coll) && (n.title + " " + n.body).toLowerCase().includes(q))
+    .map(n => `<div class="row">${btn("note",esc(n.title || "Untitled"),n.id, n.id === noteId ? "chip on grow" : "link grow")}</div>`).join("") || empty("No notes.");
+}
+function noteEditor() {
+  const n = db.notes.find(x => x.id === noteId);
+  if (!n) return empty("Select a note, or create a new one.");
+  return `<form id="note-form"><input name="title" placeholder="Title" value="${esc(n.title)}">
+    <label>Collection</label><select name="coll"><option value="">None</option>${db.collections.map(c => `<option value="${esc(c.id)}"${c.id === n.coll ? " selected" : ""}>${esc(c.title)}</option>`).join("")}</select>
+    <label>Note</label><textarea name="body" style="min-height:260px">${esc(n.body)}</textarea>
+    <button class="primary">Save</button> ${btn("arch", n.archived ? "Unarchive" : "Archive", n.id)} ${btn("del:notes","Delete",n.id)}</form>`;
+}
+function addNote(t = "", body = "") {
+  const n = {id:uid(), title:t, body, coll, archived:false};
+  db.notes.unshift(n); noteId = n.id; archived = false; query = "";
+}
+
+const tip = document.createElement("div");
+tip.id = "tip"; tip.hidden = true; document.body.append(tip);
+function pieTip(ev) {
+  const pie = ev.target.closest && ev.target.closest(".pie");
+  if (!pie) { tip.hidden = true; return; }
+  const r = pie.getBoundingClientRect();
+  // angle clockwise from 12 o'clock, as a percentage of the circle
+  const deg = Math.atan2(ev.clientX - r.left - r.width/2, r.top + r.height/2 - ev.clientY) * 180 / Math.PI;
+  const at = ((deg + 360) % 360) / 3.6;
+  const slices = JSON.parse(pie.dataset.slices);
+  const [label, , percent, amount] = slices.find(x => at <= x[1]) || slices[slices.length - 1];
+  tip.innerHTML = `<b>${esc(label)} · ${percent}%</b><br>${amount}`;
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(ev.clientX - tip.offsetWidth/2, document.documentElement.clientWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(8, ev.clientY - tip.offsetHeight - 14) + "px";
+}
+document.addEventListener("pointerdown", pieTip);
+document.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") pieTip(ev); });
+document.addEventListener("scroll", () => tip.hidden = true);
+
+render = function () {
+  tip.hidden = true;
+  ensure();
+  const wrap = $("#wrap");
+  if (page === "Budget") { if (!$("#view")) wrap.innerHTML = budgetHTML; budgetRender(); }
+  else { wrap.innerHTML = PAGES[page](); sidebar(); }
+  const isTool = TOOLS.some(t => t[0] === page);
+  document.querySelectorAll("nav [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === (isTool ? "More tools" : page)));
+  document.documentElement.dataset.theme = db.settings.theme || "light";
+  document.title = page + " — C&S Expenses Budget Tracker";
+};
+function go(p) { page = p; editId = null; if (p !== "Vault") { vaultItems = vaultKey = vaultEdit = null; } render(); window.scrollTo(0,0); }
+
+function modal(html) { const d = $("#dlg"); d.innerHTML = html + `<p style="margin-top:12px">${btn("close","Close","","btn")}</p>`; if (!d.open) d.showModal(); }
+const closeModal = () => $("#dlg").close();
+const ACTIONS = {
+  search: () => modal(`<b>Search</b><input id="q" placeholder="Type to search..." autocomplete="off"><div id="results"></div>`),
+  memo: () => modal(`<b>New memo</b><form id="memo"><textarea name="title" required></textarea><button class="primary">Save to Inbox</button></form>`),
+  shortcuts: () => modal(`<b>Keyboard shortcuts</b>${[["/","Search"],["N","New memo"],["B","Budget"],["D","Dashboard"],["L","Lock"],["Esc","Close"]].map(([k,v]) => `<div class="row"><b>${k}</b><span>${v}</span></div>`).join("")}`),
+  settings: () => modal(`<b>Settings</b><form id="settings">
+    ${field(F("theme","Theme","select",["light","dark"]), db.settings.theme || "light")}
+    ${field(F("pin", db.settings.pin ? "New lock PIN (blank = keep)" : "Lock PIN (4+ digits)","password"), "")}
+    ${db.settings.pin ? `<label><input type="checkbox" name="nopin" style="width:auto"> Remove PIN</label>` : ""}
+    <p style="margin-top:10px"><button class="primary">Save settings</button></p></form>`),
+  lock: () => {
+    if (!db.settings.pin) { toast("Set a PIN in Settings first."); return ACTIONS.settings(); }
+    closeModal(); vaultItems = vaultKey = null; sessionSet("1"); showLock();
+  }
+};
+function sessionSet(v) { try { sessionStorage.setItem("memoLocked", v); } catch (e) {} }
+function showLock() { $("#lock").hidden = false; $("#app").hidden = true; $("#lock input").value = ""; $("#lock input").focus(); }
+async function hash(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2,"0")).join(""); }
+
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:600000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function saveVault() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({name:"AES-GCM", iv}, vaultKey.key, new TextEncoder().encode(JSON.stringify(vaultItems)));
+  db.vault = {salt:vaultKey.salt, iv:b64(iv), data:b64(data)}; save();
+}
+
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvCell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g,'""')}"`; };
+async function addPhoto(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = img.width*k; c.height = img.height*k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  db.photos.unshift({id:uid(), title:file.name, src:c.toDataURL("image/jpeg", .75)});
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { db.photos.shift(); toast("Storage is full. Photo not saved."); return; }
+  save();
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.go) { closeModal(); return go(b.dataset.go); }
+  const id = b.dataset.id, [act, name] = (b.dataset.act || "").split(":");
+  if (!act) return;
+  if (ACTIONS[act]) return ACTIONS[act]();
+  if (act === "close") return closeModal();
+  if (act === "go-log") return go("Budget");
+  if (act === "repay") {
+    date = today(); type = "expense"; editing = null; tab = "Entries"; go("Budget");
+    $("#category").value = CC; check(); $("#card").value = id; check(); $("#amount").focus(); return;
+  }
+  if (act === "edit") { editId = id; render(); const f = $("[data-list]"); if (f) f.scrollIntoView({block:"center"}); return; }
+  if (act === "cancel") editId = null;
+  else if (act === "delcard") { if (!confirm("Delete this card? Budget records are kept.")) return; trash("cards", id); editId = null; }
+  else if (act === "del") { trash(name, id); editId = null; }
+  else if (act === "toggle") { const x = db[name].find(x => x.id === id); x.done = !x.done; }
+  else if (act === "habit") { const h = db.habits.find(x => x.id === id), d = today(); h.log = h.log.includes(d) ? h.log.filter(x => x !== d) : [...h.log, d]; }
+  else if (act === "tonote") {
+    const x = db.inbox.find(x => x.id === id);
+    addNote(x.title.slice(0,40), x.title);
+    db.inbox = db.inbox.filter(i => i.id !== id); toast("Moved.");
+  }
+  else if (act === "pay") {
+    const x = db[name].find(x => x.id === id);
+    return modal(`<b>Payment: ${esc(x.title)}</b><form id="pay" data-name="${name}" data-id="${esc(id)}">
+      ${field(F("amount","Amount","number"), due(x)/100)}<label>Wallet</label><select name="wallet"><option value="">Do not record in Budget</option>${db.wallets.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("")}</select>
+      <p style="margin-top:10px"><button class="primary">Save payment</button></p></form>`);
+  }
+  else if (act === "day") calDay = id;
+  else if (act === "month") { const d = parseDate(calDay); calDay = iso(new Date(d.getFullYear(), d.getMonth() + +id, 1)); }
+  else if (act === "sub") { sub = id; editId = null; }
+  else if (act === "newnote") addNote();
+  else if (act === "note") noteId = id;
+  else if (act === "coll") coll = id;
+  else if (act === "arch") { const n = db.notes.find(n => n.id === id); n.archived = !n.archived; noteId = null; }
+  else if (act === "delcoll") { db.notes.forEach(n => { if (n.coll === id) n.coll = ""; }); trash("collections", id); coll = ""; }
+  else if (act === "restore") { const i = db.trash.findIndex(t => t.id === id), t = db.trash[i]; if (LISTS.includes(t.from) && t.from !== "trash") { db[t.from].push(t.item); db.trash.splice(i,1); } }
+  else if (act === "purge") { if (!confirm("Delete forever?")) return; db.trash = db.trash.filter(t => t.id !== id); }
+  else if (act === "emptytrash") { if (!confirm("Empty the trash?")) return; db.trash = []; }
+  else if (act === "closev") vaultItems = vaultKey = vaultEdit = null;
+  else if (act === "showv") { const x = vaultItems.find(x => x.id === id); return modal(`<b>${esc(x.title)}</b><p>${esc(x.user)}</p><p style="overflow-wrap:anywhere">${esc(x.secret)}</p>`); }
+  else if (act === "editv") vaultEdit = id;
+  else if (act === "delv") { if (!confirm("Delete this secret permanently?")) return; vaultItems = vaultItems.filter(x => x.id !== id); await saveVault(); }
+  else if (act === "x-json") return download(`memo-backup-${today()}.json`, JSON.stringify(db,null,2), "application/json");
+  else if (act === "x-csv") return download(`transactions-${today()}.csv`, "\ufeff" + [["Date","Type","Amount","Wallet","Category","Note","Card"], ...db.entries.flatMap(e => e.parts.map(p => [e.date,e.type,p.amount/100,walletName(e.wallet),p.category,e.note,p.category === CC && findCard(e.card) ? findCard(e.card).title : ""]))].map(r => r.map(csvCell).join(",")).join("\r\n"), "text/csv");
+  else if (act === "x-md") return download(`notes-${today()}.md`, db.notes.map(n => `# ${n.title || "Untitled"}\n\n${n.body}`).join("\n\n---\n\n"), "text/markdown");
+  else return;
+  save(); render();
+});
+
+document.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target, v = Object.fromEntries(new FormData(f));
+  if (f.dataset.list) {
+    const name = f.dataset.list, main = SCHEMA[name].fields.find(x => x.k === "title");
+    if (!v[main.k].trim()) return toast(main.label + " is required.");
+    const old = db[name].find(x => x.id === editId);
+    if (name === "journal" && db.journal.some(x => x.date === v.date && x !== old)) return toast("That day already has an entry. Edit it instead.");
+    if (name === "cards") {
+      if (!v.bank.trim() || cents(v.loan) <= 0) return toast("Bank name and loan amount are required.");
+      if (old && cents(v.loan) < cardPaid(old.id)) return toast("Loan amount is less than what was already repaid.");
+    }
+    if (old) Object.assign(old, v);
+    else db[name].push({id:uid(), date:today(), ...v, ...(name === "habits" ? {log:[]} : {})});
+    editId = null;
+  } else if (f.id === "addcoll") { if (!v.title.trim()) return; db.collections.push({id:uid(), title:v.title.trim()}); }
+  else if (f.id === "note-form") { Object.assign(db.notes.find(n => n.id === noteId), v); toast("Saved."); }
+  else if (f.id === "memo") { if (!v.title.trim()) return; db.inbox.unshift({id:uid(), title:v.title.trim(), date:today()}); closeModal(); toast("Saved to Inbox."); }
+  else if (f.id === "pay") {
+    const x = db[f.dataset.name].find(x => x.id === f.dataset.id), amt = cents(v.amount);
+    if (amt <= 0 || amt > due(x)) return toast("Enter an amount up to " + fmt(due(x)));
+    x.paid = (x.paid || 0) + amt;
+    if (v.wallet) {
+      const incoming = f.dataset.name === "jobs" || (f.dataset.name === "loans" && x.kind === "I lent");
+      db.entries.push({id:uid(), date:today(), type:incoming ? "income" : "expense", amount:amt, wallet:v.wallet, note:x.title, parts:[{category:incoming ? "Business" : "Other", amount:amt}]});
+    }
+    closeModal(); toast("Payment saved.");
+  } else if (f.id === "settings") {
+    if (v.pin && !/^\d{4,}$/.test(v.pin)) return toast("PIN must be 4 or more digits.");
+    db.settings.theme = v.theme;
+    if (v.nopin) delete db.settings.pin; else if (v.pin) db.settings.pin = await hash(v.pin);
+    closeModal(); toast("Settings saved.");
+  } else if (f.id === "lockform") {
+    if (await hash(v.pin) !== db.settings.pin) return toast("Wrong PIN.");
+    sessionSet("0"); $("#lock").hidden = true; $("#app").hidden = false; return;
+  } else if (f.id === "unlockv") {
+    try {
+      const salt = db.vault ? db.vault.salt : b64(crypto.getRandomValues(new Uint8Array(16)));
+      const key = await deriveKey(v.pw, unb64(salt));
+      const items = db.vault ? JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(db.vault.iv)}, key, unb64(db.vault.data)))) : [];
+      vaultKey = {key, salt}; vaultItems = items;
+      if (!db.vault) await saveVault();
+    } catch (e) { return toast("Wrong password, or encryption is not available."); }
+  } else if (f.id === "addv") {
+    if (!v.title.trim() || !v.secret) return toast("Name and secret are required.");
+    const old = vaultItems.find(x => x.id === vaultEdit);
+    if (old) Object.assign(old, v); else vaultItems.push({id:uid(), ...v});
+    vaultEdit = null; await saveVault();
+  } else return; // Budget forms are handled by the budget script
+  save(); render();
+});
+
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.id === "nsearch") { query = t.value; $("#nlist").innerHTML = noteList(); }
+  if (t.id === "q") {
+    const q = t.value.trim().toLowerCase(), pageOf = {cards:"Credit Card", checkins:"Health", medicines:"Health", events:"Calendar", jobs:"Business", shops:"Business", payables:"Business", photos:"Gallery"};
+    const found = !q ? [] : LISTS.filter(n => n !== "trash" && n !== "collections").flatMap(n => db[n].filter(x => `${x.title} ${x.note || ""} ${x.body || ""}`.toLowerCase().includes(q))
+      .map(x => [pageOf[n] || n[0].toUpperCase() + n.slice(1), x.title]))
+      .concat(db.entries.filter(e => `${e.note} ${e.parts.map(p => p.category)}`.toLowerCase().includes(q)).map(e => ["Budget", `${e.date} · ${e.parts.map(p => p.category)} · ${fmt(e.amount)}`]));
+    $("#results").innerHTML = found.slice(0,30).map(([p,x]) => `<div class="row"><button type="button" class="link grow" data-go="${p}">${esc(x)}<small>${p}</small></button></div>`).join("") || (q ? empty("No results.") : "");
+  }
+});
+
+document.addEventListener("change", async ev => {
+  const t = ev.target;
+  if (t.id === "narch") { archived = t.checked; noteId = null; render(); }
+  else if (t.id === "photo") { for (const f of t.files) { try { await addPhoto(f); } catch (e) { toast("Could not read that image."); } } render(); }
+  else if (t.id === "restorefile" && t.files[0]) {
+    try {
+      const data = JSON.parse(await t.files[0].text());
+      if (!valid(data)) throw new Error();
+      if (!confirm("Replace all current data with this backup?")) return;
+      db = data; ensure(); save(); runRecurring(); render(); toast("Backup restored.");
+    } catch (e) { toast("That file is not a valid backup."); }
+  }
+});
+
+document.addEventListener("keydown", ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || !$("#lock").hidden || $("#dlg").open || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+  const k = ev.key.toLowerCase(), map = {"/":ACTIONS.search, n:ACTIONS.memo, l:ACTIONS.lock, b:() => go("Budget"), d:() => go("Dashboard")};
+  if (map[k]) { ev.preventDefault(); map[k](); }
+});
+
+ensure(); page = "Dashboard"; render();
+let locked = true;
+try { locked = sessionStorage.getItem("memoLocked") !== "0"; } catch (e) {}
+if (db.settings.pin && locked) showLock();
+</script>
+<script>
+"use strict";
+const CFG = window.FIREBASE_CONFIG;
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+const ARRAYS = ["wallets","entries","recurring",...LISTS];
+const OBJECTS = ["categories","limits","water","vault"];
+let fb = null, col = null, stop = null, ready = false, dirty = false;
+let synced = new Map(), pos = new Map();   // what the cloud currently holds
+
+function gate(message, button) {
+  $("#gate").hidden = false; $("#app").style.visibility = "hidden";
+  $("#gatemsg").textContent = message; $("#gatebtn").hidden = !button;
+}
+function openGate() { $("#gate").hidden = true; $("#app").style.visibility = ""; }
+const linked = () => { try { return localStorage.getItem("cloudLinked") === CFG.projectId; } catch (e) { return false; } };
+
+// Turn the local data into one cloud document per record, so two people rarely overwrite each other
+function documents() {
+  const out = new Map();
+  ARRAYS.forEach(list => {
+    const items = db[list] || [];
+    items.forEach((item, i) => {
+      const key = `${list}__${item.id}`;
+      if (!pos.has(key)) {
+        const before = i ? pos.get(`${list}__${items[i-1].id}`) : undefined;
+        const after = items[i+1] ? pos.get(`${list}__${items[i+1].id}`) : undefined;
+        pos.set(key, before !== undefined && after !== undefined ? (before + after) / 2 : before !== undefined ? before + 1 : after !== undefined ? after - 1 : 0);
+      }
+      out.set(key, JSON.stringify(item));
+    });
+  });
+  OBJECTS.forEach(k => { if (db[k]) out.set("meta__" + k, JSON.stringify(db[k])); });
+  return out;
+}
+const writeError = e => toast(e.code === "permission-denied" ? "Not allowed to save. Check Firestore rules." : "Sync failed: " + e.message);
+function push() {
+  if (!ready) return;
+  const now = documents();
+  now.forEach((data, key) => {
+    if (synced.get(key) !== data) fb.setDoc(fb.doc(col, key), {data, pos:pos.get(key) || 0}).catch(writeError);
+  });
+  synced.forEach((_, key) => { if (!now.has(key)) fb.deleteDoc(fb.doc(col, key)).catch(writeError); });
+  synced = now;
+}
+const localSave = save;
+save = function () { localSave(); push(); };
+
+function apply(docs) {
+  const next = new Map(), lists = {}, meta = {};
+  pos = new Map();
+  docs.forEach(d => {
+    if (d.id === "meta__init") return;
+    const [list, ...rest] = d.id.split("__"), v = d.data();
+    let value; try { value = JSON.parse(v.data); } catch (e) { return; }
+    next.set(d.id, v.data);
+    if (list === "meta") meta[rest.join("__")] = value;
+    else if (ARRAYS.includes(list)) { pos.set(d.id, v.pos); (lists[list] = lists[list] || []).push({value, p:v.pos}); }
+  });
+  const oldVault = JSON.stringify(db.vault);
+  ARRAYS.forEach(list => db[list] = (lists[list] || []).sort((a,b) => a.p - b.p).map(x => x.value));
+  db.categories = meta.categories || db.categories;
+  db.limits = meta.limits || {}; db.water = meta.water || {}; db.vault = meta.vault;
+  synced = next;
+  localSave();
+  // If the other person changed the vault, lock it so we never overwrite their secrets
+  if (vaultItems && JSON.stringify(db.vault) !== oldVault) { vaultItems = vaultKey = vaultEdit = null; dirty = false; toast("Vault was updated. Unlock it again."); }
+}
+// Do not redraw over something the user is still typing
+function refresh() { if (dirty) { sidebar(); toast("New data received."); } else render(); }
+const cloudRender = render;
+render = function () { dirty = false; cloudRender(); };
+["input","change"].forEach(t => document.addEventListener(t, ev => { if (ev.target.closest("#wrap") && ev.target.id !== "nsearch") dirty = true; }, true));
+
+function onData(snap) {
+  const exists = snap.docs.some(d => d.id === "meta__init");
+  if (!exists) {
+    if (snap.metadata.fromCache) return;   // wait for the server before deciding the cloud is empty
+    ready = true; synced = new Map(); push();
+    fb.setDoc(fb.doc(col, "meta__init"), {data:"1", pos:0}).catch(writeError);
+  } else {
+    if (!ready && !linked() && (db.entries.length || db.notes.length)) {
+      download(`before-sync-backup-${today()}.json`, JSON.stringify(db,null,2), "application/json");
+      toast("Cloud data loaded. This device's old data was saved as a backup file.");
+    }
+    apply(snap.docs); ready = true; ensure();
+  }
+  try { localStorage.setItem("cloudLinked", CFG.projectId); } catch (e) {}
+  openGate(); runRecurring(); refresh();
+}
+
+async function startCloud() {
+  if (!CFG) return;   // no config: stay in this-device-only mode
+  gate("Connecting...");
+  try {
+    const [app, auth, store] = await Promise.all(["app","auth","firestore"].map(n => import(`${SDK}firebase-${n}.js`)));
+    const instance = app.initializeApp(CFG);
+    const database = store.initializeFirestore(instance, {localCache:store.persistentLocalCache({tabManager:store.persistentMultipleTabManager()})});
+    fb = {...auth, ...store, auth:auth.getAuth(instance)};
+    col = store.collection(database, "books", "shared", "items");
+    fb.onAuthStateChanged(fb.auth, user => {
+      if (stop) stop();
+      stop = null; ready = false;
+      if (!user) return gate("Sign in to see the shared data.", true);
+      gate("Loading data...");
+      stop = fb.onSnapshot(col, {includeMetadataChanges:false}, onData, e => {
+        ready = false;
+        gate(e.code === "permission-denied" ? `${user.email} is not allowed. Add this email to the Firestore rules.` : "Cannot load data: " + e.message);
+        $("#gateout").hidden = false;
+      });
+    });
+  } catch (e) { gate("Cannot reach Firebase. Check your internet and config.js, then reload."); }
+}
+function signIn() {
+  fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider())
+    .catch(e => { $("#gatemsg").textContent = "Sign-in failed: " + e.code; });
+}
+const signOut = () => { closeModal(); $("#gateout").hidden = true; fb.signOut(fb.auth); };
+$("#gatebtn").onclick = signIn;
+$("#gateout").onclick = signOut;
+ACTIONS.sync = () => {
+  if (!CFG) return modal(`<b>Cloud sync is off</b><p class="hint">Data is only on this device. Add your Firebase settings to config.js to share it.</p>`);
+  modal(`<b>Cloud sync</b><p class="hint">Signed in as ${esc(fb.auth.currentUser.email)}</p><button type="button" class="primary" id="signout">Sign out</button>`);
+  $("#signout").onclick = signOut;
+};
+startCloud();
+</script>
+</body>
+</html>
